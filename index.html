@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c2c">
+<meta name="description" content="Discover trusted businesses, products, services and opportunities across Kenya.">
+<title>Owino Business Connect Kenya</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--green:#123c2c;
+--green2:#205b40;
+--gold:#e9b94e;
+--light:#f4f7f4;
+--white:#fff;
+--text:#202820;
+--muted:#718078;
+--border:#e4eae5;
+--red:#b72d2d;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--light);
+color:var(--text);
+}
+header{
+background:var(--green);
+color:white;
+padding:15px 5%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:12px;
+position:sticky;
+top:0;
+z-index:5;
+}
+.brand{font-size:19px;font-weight:bold}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+button{
+border:0;
+border-radius:8px;
+padding:11px 15px;
+cursor:pointer;
+font-weight:bold;
+}
+nav button{background:transparent;color:white}
+nav button:hover{background:#ffffff20}
+.primary{background:var(--green);color:white}
+.gold{background:var(--gold);color:#222}
+.white{background:white;color:var(--green);border:1px solid var(--border)}
+.danger{background:var(--red);color:white}
+.whatsapp{background:#168b50;color:white}
+.container{max-width:1200px;margin:auto;padding:22px}
+.hero{
+background:linear-gradient(120deg,#123c2c,#286b4a);
+color:white;padding:55px 25px;border-radius:17px;
+}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{color:#e1eee5;line-height:1.7}
+.search{display:flex;gap:8px;max-width:650px;margin-top:25px}
+input,select,textarea{
+width:100%;padding:13px;border:1px solid var(--border);
+border-radius:8px;margin:7px 0 13px;font-size:15px;
+background:white;
+}
+textarea{min-height:90px}
+.search input{margin:0}
+label{font-weight:bold;font-size:14px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:17px;
+}
+.card,.panel{
+background:white;padding:19px;border-radius:12px;
+border:1px solid var(--border);
+box-shadow:0 3px 12px #00000008;
+}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:9px}
+.card h3{margin-bottom:7px}
+.muted{color:var(--muted);font-size:13px}
+.price{font-weight:bold;color:var(--green);font-size:20px}
+.badge{
+display:inline-block;background:#e4f1e8;color:#17633c;
+padding:5px 9px;border-radius:20px;font-size:12px;
+}
+.section-title{margin:32px 0 15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.stat{background:#edf5ef;padding:18px;border-radius:10px}
+.stat strong{font-size:25px;color:var(--green)}
+.hidden{display:none!important}
+footer{
+background:#102d22;color:white;padding:35px 20px;
+text-align:center;margin-top:50px;
+}
+footer p{color:#c5d4ca}
+footer a{color:var(--gold)}
+.modal{
+position:fixed;inset:0;background:#0009;
+display:flex;align-items:center;justify-content:center;
+padding:15px;z-index:20;
+}
+.modal-box{
+background:white;width:100%;max-width:470px;
+padding:24px;border-radius:14px;max-height:90vh;overflow:auto;
+}
+.close{float:right;background:#eee}
+#message{
+position:fixed;bottom:15px;left:50%;
+transform:translateX(-50%);background:#123c2c;color:white;
+padding:13px 20px;border-radius:9px;display:none;
+z-index:30;max-width:92%;text-align:center;
+}
+.contact-float{
+position:fixed;right:15px;bottom:75px;z-index:8;
+border-radius:50px;padding:15px 18px;
+box-shadow:0 4px 15px #0003;
+}
+.empty{padding:25px;text-align:center;background:white;border-radius:10px}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+@media(max-width:600px){
+.hero h1{font-size:28px}
+.container{padding:14px}
+header{padding:13px}
+.search{flex-direction:column}
+.search input{min-height:45px}
+nav{width:100%;justify-content:center}
+nav button{font-size:12px;padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">OWINO <span>BUSINESS CONNECT</span></div>
+<nav>
+<button onclick="home()">Home</button>
+<button onclick="showBusinesses()">Businesses</button>
+<button onclick="showListings()">Marketplace</button>
+<button onclick="showAuth()">Account</button>
+<button onclick="dashboard()">Dashboard</button>
+</nav>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section id="homePage">
+
+<div class="hero">
+<h1>Discover. Connect. Grow.</h1>
+<p>
+Discover trusted businesses, shop products, find services,
+book accommodation and connect with opportunities across Kenya.
+</p>
+
+<div class="search">
+<input id="searchInput" placeholder="Search businesses, products or services...">
+<button class="gold" onclick="searchAll()">Search</button>
+</div>
+
+<div class="actions">
+<button class="gold" onclick="showBusinesses()">Explore Businesses</button>
+<button class="white" onclick="showRegisterBusiness()">Register Your Business</button>
+</div>
+</div>
+
+<h2 class="section-title">Explore Categories</h2>
+
+<div class="grid">
+<div class="card"><h3>🛍️ Shopping</h3><p class="muted">Products and shops.</p><button class="primary" onclick="showListings()">Explore</button></div>
+<div class="card"><h3>🏨 Hotels</h3><p class="muted">Hotels and accommodation.</p><button class="primary" onclick="categorySearch('accommodation')">Explore</button></div>
+<div class="card"><h3>🍽️ Restaurants</h3><p class="muted">Food and restaurants.</p><button class="primary" onclick="categorySearch('food')">Explore</button></div>
+<div class="card"><h3>🛠️ Services</h3><p class="muted">Professional services.</p><button class="primary" onclick="categorySearch('service')">Explore</button></div>
+<div class="card"><h3>🚗 Travel</h3><p class="muted">Tours and transport.</p><button class="primary" onclick="categorySearch('travel')">Explore</button></div>
+</div>
+
+<h2 class="section-title">Featured Businesses</h2>
+<div id="featuredBusinesses" class="grid"></div>
+
+<h2 class="section-title">Latest Products & Services</h2>
+<div id="featuredListings" class="grid"></div>
+
+<div class="panel" style="margin-top:30px">
+<h2>Grow Your Business With Us</h2>
+<p>Promote your business and reach more customers across Kenya.</p>
+<button class="gold" onclick="showRegisterBusiness()">Register Your Business</button>
+</div>
+
+</section>
+
+<!-- BUSINESSES -->
+<section id="businessPage" class="hidden">
+<h2>Discover Businesses</h2>
+<p class="muted">Explore approved businesses across Kenya.</p>
+<div id="businessResults" class="grid"></div>
+</section>
+
+<!-- MARKETPLACE -->
+<section id="listingPage" class="hidden">
+<h2>Marketplace</h2>
+<p class="muted">Discover products, services, food and accommodation.</p>
+<div id="listingResults" class="grid"></div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="accountPage" class="hidden">
+<div class="panel">
+<h2>Welcome to Owino Business Connect</h2>
+<p>Create an account or sign in.</p>
+
+<label>Full Name (for registration)</label>
+<input id="authName" placeholder="Your full name">
+
+<label>Phone Number (for registration)</label>
+<input id="authPhone" placeholder="07XXXXXXXX">
+
+<label>Email Address</label>
+<input id="authEmail" type="email" placeholder="Your email address">
+
+<label>Password</label>
+<input id="authPassword" type="password" placeholder="At least 8 characters">
+
+<div class="actions">
+<button class="primary" onclick="login()">Login</button>
+<button class="gold" onclick="signup()">Create Account</button>
+</div>
+
+<button class="white" onclick="resetPassword()">Forgot Password?</button>
+
+<p class="muted">New accounts may need to confirm their email before logging in.</p>
+</div>
+</section>
+
+<!-- REGISTER BUSINESS -->
+<section id="registerPage" class="hidden">
+<div class="panel">
+<h2>Register Your Business</h2>
+<p class="muted">Your business must be approved before appearing publicly.</p>
+
+<label>Business Name</label>
+<input id="businessName" placeholder="Business name">
+
+<label>Category</label>
+<select id="businessCategory">
+<option value="">Select category</option>
+<option>Shopping</option>
+<option>Hotel & Accommodation</option>
+<option>Restaurant & Food</option>
+<option>Travel & Tourism</option>
+<option>Real Estate</option>
+<option>Car Hire</option>
+<option>Professional Services</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea id="businessDescription" placeholder="Tell customers about your business"></textarea>
+
+<label>Phone Number</label>
+<input id="businessPhone" placeholder="07XXXXXXXX">
+
+<label>Business Email</label>
+<input id="businessEmail" type="email" placeholder="Business email">
+
+<label>Location</label>
+<input id="businessLocation" placeholder="Town, County">
+
+<button class="primary" onclick="registerBusiness()">Submit Business For Approval</button>
+</div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="hidden">
+<h2>My Dashboard</h2>
+<div id="dashboardContent"></div>
+</section>
+
+</main>
+
+<footer>
+<h2>OWINO BUSINESS CONNECT KENYA</h2>
+<p>Connecting Businesses. Creating Opportunities.</p>
+<p>Discover businesses, products and services across Kenya.</p>
+<p>WhatsApp: <a href="https://wa.me/254745666104">0745666104</a></p>
+<p>Email: <a href="mailto:owinomichael323@gmail.com">owinomichael323@gmail.com</a></p>
+<p>© 2026 Owino Business Connect Kenya. All rights reserved.</p>
+</footer>
+
+<a class="contact-float whatsapp" href="https://wa.me/254745666104?text=Hello%20Owino%20Business%20Connect%20Kenya" target="_blank">
+Chat on WhatsApp
+</a>
+
+<!-- BOOKING MODAL -->
+<div id="bookingModal" class="modal hidden">
+<div class="modal-box">
+<button class="close" onclick="closeBookingForm()">✕</button>
+<h2>Request a Booking</h2>
+<p class="muted">Send a booking request to the business.</p>
+
+<input type="hidden" id="bookingBusinessId">
+<input type="hidden" id="bookingListingId">
+
+<label>Full Name</label>
+<input id="bookingName" placeholder="Your full name">
+
+<label>Phone Number</label>
+<input id="bookingPhone" placeholder="07XXXXXXXX">
+
+<label>Booking Date</label>
+<input id="bookingDate" type="datetime-local">
+
+<label>Number of Guests</label>
+<input id="bookingGuests" type="number" min="1" value="1">
+
+<label>Payment Preference</label>
+<select id="bookingPayment">
+<option value="Discuss payment with business">Discuss payment with business</option>
+<option value="M-Pesa directly to business">M-Pesa directly to business</option>
+<option value="Cash at business">Cash at business</option>
+<option value="Pay on delivery">Pay on delivery</option>
+</select>
+
+<label>Additional Details</label>
+<textarea id="bookingMessage" placeholder="Tell the business what you need"></textarea>
+
+<p class="muted">No payment is collected by this form. Confirm payment details directly with the business.</p>
+
+<button class="primary" style="width:100%" onclick="submitBooking()">Send Booking Request</button>
+</div>
+</div>
+
+<div id="message"></div>
+
+<script>
+/* SUPABASE CONNECTION */
+const SUPABASE_URL="https://agmvzrjpbhlqkxozcxrm.supabase.co";
+const SUPABASE_KEY="sb_publishable_8DRaiK4UdnjZYCbv4VZ8Pg_z-jh2o25";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true
+    }
+});
+
+let currentUser=null;
+let isAdmin=false;
+let myBusinesses=[];
+
+const SUPPORT_PHONE="254745666104";
+const SUPPORT_EMAIL="owinomichael323@gmail.com";
+
+function notify(message){
+    const box=document.getElementById("message");
+    box.textContent=message;
+    box.style.display="block";
+    setTimeout(()=>box.style.display="none",4000);
+}
+
+function escapeHtml(value){
+    return String(value??"").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",
+        '"':"&quot;","'":"&#39;"
+    }[c]));
+}
+
+function hidePages(){
+    ["homePage","businessPage","listingPage","accountPage","registerPage","dashboardPage"]
+    .forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+function home(){
+    hidePages();
+    document.getElementById("homePage").classList.remove("hidden");
+    loadHome();
+    window.scrollTo(0,0);
+}
+
+function showBusinesses(){
+    hidePages();
+    document.getElementById("businessPage").classList.remove("hidden");
+    loadBusinesses();
+    window.scrollTo(0,0);
+}
+
+function showListings(){
+    hidePages();
+    document.getElementById("listingPage").classList.remove("hidden");
+    loadListings();
+    window.scrollTo(0,0);
+}
+
+function showAuth(){
+    hidePages();
+    document.getElementById("accountPage").classList.remove("hidden");
+    window.scrollTo(0,0);
+}
+
+function showRegisterBusiness(){
+    if(!currentUser){
+        notify("Please create an account or log in first.");
+        showAuth();
+        return;
+    }
+    hidePages();
+    document.getElementById("registerPage").classList.remove("hidden");
+    window.scrollTo(0,0);
+}
+
+/* AUTHENTICATION */
+
+async function signup(){
+    const name=document.getElementById("authName").value.trim();
+    const phone=document.getElementById("authPhone").value.trim();
+    const email=document.getElementById("authEmail").value.trim();
+    const password=document.getElementById("authPassword").value;
+
+    if(!name||!email||password.length<8){
+        notify("Enter your name, valid email and password of at least 8 characters.");
+        return;
+    }
+
+    const {data,error}=await db.auth.signUp({
+        email,
+        password,
+        options:{
+            emailRedirectTo:location.origin+location.pathname,
+            data:{
+                full_name:name,
+                phone:phone
+            }
+        }
+    });
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    if(data.session){
+        currentUser=data.user;
+        notify("Account created successfully!");
+        dashboard();
+    }else{
+        notify("Registration successful. Check your email to confirm your account.");
+    }
+}
+
+async function login(){
+    const email=document.getElementById("authEmail").value.trim();
+    const password=document.getElementById("authPassword").value;
+
+    if(!email||!password){
+        notify("Enter your email and password.");
+        return;
+    }
+
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    currentUser=data.user;
+    await checkAdmin();
+    notify("Welcome back!");
+    dashboard();
+}
+
+async function resetPassword(){
+    const email=document.getElementById("authEmail").value.trim();
+
+    if(!email){
+        notify("Enter your email address first.");
+        return;
+    }
+
+    const {error}=await db.auth.resetPasswordForEmail(email,{
+        redirectTo:location.origin+location.pathname
+    });
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Password reset instructions sent to your email.");
+}
+
+async function logout(){
+    await db.auth.signOut();
+    currentUser=null;
+    isAdmin=false;
+    myBusinesses=[];
+    notify("You have signed out.");
+    home();
+}
+
+async function checkAdmin(){
+    if(!currentUser){
+        isAdmin=false;
+        return;
+    }
+
+    const {data,error}=await db.rpc("is_platform_admin");
+    isAdmin=!error&&data===true;
+}
+
+/* BUSINESS REGISTRATION */
+
+async function registerBusiness(){
+    if(!currentUser){
+        showAuth();
+        return;
+    }
+
+    const business={
+        owner_id:currentUser.id,
+        business_name:document.getElementById("businessName").value.trim(),
+        category:document.getElementById("businessCategory").value,
+        description:document.getElementById("businessDescription").value.trim(),
+        phone:document.getElementById("businessPhone").value.trim(),
+        email:document.getElementById("businessEmail").value.trim(),
+        location:document.getElementById("businessLocation").value.trim(),
+        status:"pending"
+    };
+
+    if(!business.business_name||!business.category){
+        notify("Enter business name and category.");
+        return;
+    }
+
+    const {error}=await db.from("businesses").insert(business);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Business submitted. Awaiting your approval.");
+    dashboard();
+}
+
+/* HOME AND DIRECTORY */
+
+async function loadHome(){
+    const {data:businesses,error:bError}=await db
+        .from("businesses")
+        .select("*")
+        .eq("status","approved")
+        .order("created_at",{ascending:false})
+        .limit(8);
+
+    if(bError)console.error(bError);
+    renderBusinesses("featuredBusinesses",businesses||[]);
+
+    const {data:listings,error:lError}=await db
+        .from("listings")
+        .select("*,businesses(business_name,phone,location)")
+        .eq("status","active")
+        .order("created_at",{ascending:false})
+        .limit(8);
+
+    if(lError)console.error(lError);
+    renderListings("featuredListings",listings||[]);
+}
+
+async function loadBusinesses(){
+    const {data,error}=await db
+        .from("businesses")
+        .select("*")
+        .eq("status","approved")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    renderBusinesses("businessResults",data||[]);
+}
+
+function renderBusinesses(elementId,data){
+    const box=document.getElementById(elementId);
+
+    if(!data.length){
+        box.innerHTML='<div class="empty">No approved businesses available yet. Please check again soon.</div>';
+        return;
+    }
+
+    box.innerHTML=data.map(b=>`
+    <div class="card">
+        ${b.logo_url?`<img src="${escapeHtml(b.logo_url)}" alt="Business image">`:""}
+        <span class="badge">Verified / Approved</span>
+        <h3>${escapeHtml(b.business_name)}</h3>
+        <p class="muted">${escapeHtml(b.category)}</p>
+        <p>${escapeHtml(b.description||"Discover this business.")}</p>
+        <p class="muted">📍 ${escapeHtml(b.location||"Kenya")}</p>
+        <div class="actions">
+            <button class="primary" onclick="contactBusiness('${b.id}')">Enquire</button>
+            <button class="whatsapp" onclick="businessWhatsApp('${escapeHtml(b.phone||"")}','${escapeHtml(b.business_name)}')">WhatsApp</button>
+        </div>
+        <button class="gold" style="width:100%;margin-top:8px" onclick="openBookingForm('${b.id}',null)">Request Booking</button>
+    </div>`).join("");
+}
+
+async function loadListings(category=null,search=null){
+    let query=db.from("listings")
+        .select("*,businesses(business_name,phone,location,status)")
+        .eq("status","active")
+        .order("created_at",{ascending:false});
+
+    if(category)query=query.eq("listing_type",category);
+    if(search)query=query.ilike("title","%"+search+"%");
+
+    const {data,error}=await query;
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    const visible=(data||[]).filter(x=>x.businesses?.status==="approved");
+    renderListings("listingResults",visible);
+}
+
+function renderListings(elementId,data){
+    const box=document.getElementById(elementId);
+
+    if(!data.length){
+        box.innerHTML='<div class="empty">No approved listings found. Please check again later.</div>';
+        return;
+    }
+
+    box.innerHTML=data.map(item=>`
+    <div class="card">
+        ${item.image_url?`<img src="${escapeHtml(item.image_url)}" alt="Product image">`:""}
+        <span class="badge">${escapeHtml(item.listing_type||"Listing")}</span>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.description||"")}</p>
+        <p class="price">KSh ${Number(item.price||0).toLocaleString()}</p>
+        <p class="muted">${escapeHtml(item.businesses?.business_name||"Business")}</p>
+        <div class="actions">
+            <button class="primary" onclick="openBookingForm('${item.business_id}','${item.id}')">Book / Request</button>
+            <button class="gold" onclick="makeInquiry('${item.business_id}','${item.id}')">Enquire</button>
+        </div>
+        <button class="whatsapp" style="width:100%;margin-top:8px" onclick="businessWhatsApp('${escapeHtml(item.businesses?.phone||"")}','${escapeHtml(item.title)}')">Contact Business</button>
+    </div>`).join("");
+}
+
+function categorySearch(category){
+    hidePages();
+    document.getElementById("listingPage").classList.remove("hidden");
+    loadListings(category);
+}
+
+function searchAll(){
+    const term=document.getElementById("searchInput").value.trim();
+
+    if(!term){
+        notify("Enter something to search.");
+        return;
+    }
+
+    hidePages();
+    document.getElementById("listingPage").classList.remove("hidden");
+    loadListings(null,term);
+}
+
+/* WHATSAPP AND CONTACT */
+
+function businessWhatsApp(phone,name){
+    let number=String(phone||"").replace(/\D/g,"");
+
+    if(number.startsWith("0"))number="254"+number.substring(1);
+    if(number.startsWith("+"))number=number.substring(1);
+
+    if(number.length<10){
+        notify("This business has not provided a valid WhatsApp number.");
+        return;
+    }
+
+    const text=encodeURIComponent("Hello, I found "+name+" on Owino Business Connect Kenya. I would like more information.");
+    window.open("https://wa.me/"+number+"?text="+text,"_blank");
+}
+
+function supportWhatsApp(){
+    window.open("https://wa.me/"+SUPPORT_PHONE+"?text="+encodeURIComponent("Hello Owino Business Connect Kenya. I need assistance."),"_blank");
+}
+
+/* ENQUIRIES */
+
+async function contactBusiness(businessId){
+    await makeInquiry(businessId,null);
+}
+
+async function makeInquiry(businessId,listingId){
+    if(!currentUser){
+        notify("Please log in to send an enquiry.");
+        showAuth();
+        return;
+    }
+
+    const message=prompt("Write your enquiry:");
+
+    if(!message||!message.trim())return;
+
+    const {error}=await db.from("inquiries").insert({
+        customer_id:currentUser.id,
+        business_id:businessId,
+        listing_id:listingId,
+        message:message.trim()
+    });
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Your enquiry has been sent successfully.");
+}
+
+/* BOOKINGS */
+
+async function openBookingForm(businessId,listingId=null){
+    if(!currentUser){
+        notify("Please log in to make a booking.");
+        showAuth();
+        return;
+    }
+
+    document.getElementById("bookingBusinessId").value=businessId;
+    document.getElementById("bookingListingId").value=listingId||"";
+
+    document.getElementById("bookingName").value=
+        currentUser.user_metadata?.full_name||"";
+
+    document.getElementById("bookingPhone").value=
+        currentUser.user_metadata?.phone||"";
+
+    document.getElementById("bookingDate").value="";
+    document.getElementById("bookingGuests").value=1;
+    document.getElementById("bookingPayment").value="Discuss payment with business";
+    document.getElementById("bookingMessage").value="";
+
+    document.getElementById("bookingModal").classList.remove("hidden");
+}
+
+function closeBookingForm(){
+    document.getElementById("bookingModal").classList.add("hidden");
+}
+
+async function submitBooking(){
+    if(!currentUser){
+        notify("Please log in first.");
+        return;
+    }
+
+    const name=document.getElementById("bookingName").value.trim();
+    const phone=document.getElementById("bookingPhone").value.trim();
+    const date=document.getElementById("bookingDate").value;
+    const guests=Number(document.getElementById("bookingGuests").value);
+    const payment=document.getElementById("bookingPayment").value;
+    const message=document.getElementById("bookingMessage").value.trim();
+
+    const businessId=document.getElementById("bookingBusinessId").value;
+    const listingId=document.getElementById("bookingListingId").value;
+
+    if(!name||!phone){
+        notify("Enter your name and phone number.");
+        return;
+    }
+
+    if(!Number.isInteger(guests)||guests<1){
+        notify("Enter a valid number of guests.");
+        return;
+    }
+
+    if(date&&new Date(date)<=new Date()){
+        notify("Choose a future booking date.");
+        return;
+    }
+
+    const fullMessage=
+        "Payment preference: "+payment+
+        (message?" | Details: "+message:"");
+
+    const {error}=await db.from("bookings").insert({
+        customer_id:currentUser.id,
+        business_id:businessId,
+        listing_id:listingId||null,
+        customer_name:name,
+        customer_phone:phone,
+        booking_date:date?new Date(date).toISOString():null,
+        guests:guests,
+        message:fullMessage,
+        status:"pending"
+    });
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    closeBookingForm();
+    notify("Booking request submitted successfully.");
+    dashboard();
+}
+
+/* DASHBOARDS */
+
+async function dashboard(){
+    if(!currentUser){
+        notify("Please log in first.");
+        showAuth();
+        return;
+    }
+
+    hidePages();
+    document.getElementById("dashboardPage").classList.remove("hidden");
+
+    const box=document.getElementById("dashboardContent");
+    box.innerHTML="<div class='panel'>Loading your dashboard...</div>";
+
+    await checkAdmin();
+
+    if(isAdmin){
+        await adminDashboard();
+        return;
+    }
+
+    const {data,error}=await db.from("businesses")
+        .select("*")
+        .eq("owner_id",currentUser.id);
+
+    if(error){
+        box.innerHTML=escapeHtml(error.message);
+        return;
+    }
+
+    myBusinesses=data||[];
+
+    if(myBusinesses.length){
+        await ownerDashboard();
+    }else{
+        await customerDashboard();
+    }
+}
+
+async function customerDashboard(){
+    const box=document.getElementById("dashboardContent");
+
+    const {data:bookings,error}=await db.from("bookings")
+        .select("*,businesses(business_name)")
+        .eq("customer_id",currentUser.id)
+        .order("created_at",{ascending:false});
+
+    if(error){
+        box.innerHTML="<div class='panel'>"+escapeHtml(error.message)+"</div>";
+        return;
+    }
+
+    box.innerHTML=`
+    <div class="panel">
+        <h2>Welcome, ${escapeHtml(currentUser.user_metadata?.full_name||"Customer")}!</h2>
+        <p>Discover businesses and manage your bookings.</p>
+        <div class="actions">
+            <button class="primary" onclick="showBusinesses()">Explore Businesses</button>
+            <button class="gold" onclick="showListings()">Explore Marketplace</button>
+            <button class="whatsapp" onclick="supportWhatsApp()">Contact Support</button>
+        </div>
+    </div>
+
+    <h3>My Booking Requests</h3>
+
+    <div class="grid">
+    ${(bookings||[]).map(b=>`
+        <div class="card">
+            <h3>${escapeHtml(b.businesses?.business_name||"Business")}</h3>
+            <p>${b.booking_date?new Date(b.booking_date).toLocaleString():"Date not specified"}</p>
+            <p>Guests: ${Number(b.guests||1)}</p>
+            <span class="badge">${escapeHtml(b.status)}</span>
+            ${["pending","confirmed"].includes(b.status)?`
+            <button class="danger" style="width:100%;margin-top:10px" onclick="cancelBooking('${b.id}')">Cancel Booking</button>`:""}
+        </div>
+    `).join("")||"<div class='empty'>You have no bookings yet.</div>"}
+    </div>
+
+    <div class="panel">
+        <h3>My Account</h3>
+        <p>${escapeHtml(currentUser.email)}</p>
+        <button class="danger" onclick="logout()">Logout</button>
+    </div>`;
+}
+
+async function cancelBooking(id){
+    if(!confirm("Cancel this booking request?"))return;
+
+    const {error}=await db.from("bookings")
+        .update({status:"cancelled"})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Booking cancelled.");
+    dashboard();
+}
+
+async function ownerDashboard(){
+    const box=document.getElementById("dashboardContent");
+
+    let html=`
+    <div class="panel">
+        <h3>Welcome to your Business Dashboard</h3>
+        <button class="gold" onclick="showRegisterBusiness()">Register Another Business</button>
+    </div>
+    <h3>My Businesses</h3>`;
+
+    html+='<div class="grid">'+myBusinesses.map(b=>`
+        <div class="card">
+            <h3>${escapeHtml(b.business_name)}</h3>
+            <p>${escapeHtml(b.category)}</p>
+            <p>${escapeHtml(b.location||"")}</p>
+            <span class="badge">${escapeHtml(b.status)}</span>
+            <div class="actions">
+                <button class="primary" onclick="ownerListings('${b.id}')">Products</button>
+                <button class="gold" onclick="ownerBookings('${b.id}')">Bookings</button>
+                <button class="white" onclick="ownerEnquiries('${b.id}')">Enquiries</button>
+            </div>
+        </div>`).join("")+'</div>';
+
+    html+=`<div class="panel"><button class="danger" onclick="logout()">Logout</button></div>`;
+
+    box.innerHTML=html;
+}
+
+async function ownerListings(businessId){
+    const business=myBusinesses.find(b=>b.id===businessId);
+    if(!business)return;
+
+    const box=document.getElementById("dashboardContent");
+
+    const {data,error}=await db.from("listings")
+        .select("*")
+        .eq("business_id",businessId)
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    box.innerHTML=`
+    <div class="panel">
+        <h3>Manage ${escapeHtml(business.business_name)}</h3>
+        <label>Listing title</label>
+        <input id="newTitle" placeholder="Product or service name">
+
+        <label>Description</label>
+        <textarea id="newDescription"></textarea>
+
+        <label>Price (KSh)</label>
+        <input id="newPrice" type="number" min="0">
+
+        <label>Listing type</label>
+        <select id="newType">
+            <option value="product">Product</option>
+            <option value="service">Service</option>
+            <option value="food">Food</option>
+            <option value="accommodation">Accommodation</option>
+            <option value="travel">Travel</option>
+        </select>
+
+        <label>Image URL</label>
+        <input id="newImage" placeholder="https://...">
+
+        <button class="primary" onclick="addListing('${businessId}')">Submit Listing For Approval</button>
+    </div>
+
+    <h3>Your Listings</h3>
+    <div class="grid">${(data||[]).map(item=>`
+        <div class="card">
+            ${item.image_url?`<img src="${escapeHtml(item.image_url)}">`:""}
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>KSh ${Number(item.price||0).toLocaleString()}</p>
+            <span class="badge">${escapeHtml(item.status)}</span>
+            <button class="danger" style="margin-top:10px" onclick="deleteListing('${item.id}','${businessId}')">Delete</button>
+        </div>`).join("")||"<div class='empty'>No listings yet.</div>"}</div>
+
+    <button class="white" onclick="dashboard()">Back to Dashboard</button>`;
+}
+
+async function addListing(businessId){
+    const listing={
+        business_id:businessId,
+        title:document.getElementById("newTitle").value.trim(),
+        description:document.getElementById("newDescription").value.trim(),
+        price:Number(document.getElementById("newPrice").value||0),
+        currency:"KES",
+        listing_type:document.getElementById("newType").value,
+        image_url:document.getElementById("newImage").value.trim()||null,
+        status:"pending"
+    };
+
+    if(!listing.title){
+        notify("Enter a listing title.");
+        return;
+    }
+
+    const {error}=await db.from("listings").insert(listing);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Listing submitted for administrator approval.");
+    ownerListings(businessId);
+}
+
+async function deleteListing(id,businessId){
+    if(!confirm("Delete this listing?"))return;
+
+    const {error}=await db.from("listings").delete().eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Listing deleted.");
+    ownerListings(businessId);
+}
+
+async function ownerBookings(businessId){
+    const {data,error}=await db.from("bookings")
+        .select("*")
+        .eq("business_id",businessId)
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Booking Requests</h3>
+    <div class="grid">
+    ${(data||[]).map(b=>`
+        <div class="card">
+            <h3>${escapeHtml(b.customer_name)}</h3>
+            <p>Phone: ${escapeHtml(b.customer_phone)}</p>
+            <p>Guests: ${Number(b.guests||1)}</p>
+            <p>Date: ${b.booking_date?new Date(b.booking_date).toLocaleString():"Not specified"}</p>
+            <p>${escapeHtml(b.message||"")}</p>
+            <span class="badge">${escapeHtml(b.status)}</span>
+            ${b.status==="pending"?`
+            <div class="actions">
+                <button class="primary" onclick="updateBooking('${b.id}','confirmed','${businessId}')">Confirm</button>
+                <button class="danger" onclick="updateBooking('${b.id}','rejected','${businessId}')">Reject</button>
+            </div>`:""}
+            ${b.status==="confirmed"?`
+            <button class="gold" onclick="updateBooking('${b.id}','completed','${businessId}')">Mark Completed</button>`:""}
+        </div>
+    `).join("")||"<div class='empty'>No booking requests yet.</div>"}
+    </div>
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function updateBooking(id,status,businessId){
+    const {error}=await db.from("bookings")
+        .update({status})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Booking updated.");
+    ownerBookings(businessId);
+}
+
+async function ownerEnquiries(businessId){
+    const {data,error}=await db.from("inquiries")
+        .select("*")
+        .eq("business_id",businessId)
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Customer Enquiries</h3>
+    ${(data||[]).map(i=>`
+        <div class="panel">
+            <p>${escapeHtml(i.message)}</p>
+            <p class="muted">Status: ${escapeHtml(i.status||"New")}</p>
+        </div>
+    `).join("")||"<div class='empty'>No enquiries yet.</div>"}
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+/* ADMIN DASHBOARD */
+
+async function adminDashboard(){
+    const box=document.getElementById("dashboardContent");
+
+    const results=await Promise.all([
+        db.from("profiles").select("*",{count:"exact",head:true}),
+        db.from("businesses").select("*",{count:"exact",head:true}),
+        db.from("listings").select("*",{count:"exact",head:true}),
+        db.from("inquiries").select("*",{count:"exact",head:true}),
+        db.from("bookings").select("*",{count:"exact",head:true}),
+        db.from("commissions").select("amount,status")
+    ]);
+
+    const [users,businesses,listings,inquiries,bookings,commissions]=results;
+
+    const errors=results.filter(r=>r.error);
+
+    if(errors.length){
+        box.innerHTML="<div class='panel'>Some admin information could not load. Please check database permissions.</div>";
+        return;
+    }
+
+    const earned=(commissions.data||[])
+        .filter(c=>c.status==="paid")
+        .reduce((sum,c)=>sum+Number(c.amount),0);
+
+    const pending=(commissions.data||[])
+        .filter(c=>c.status==="pending")
+        .reduce((sum,c)=>sum+Number(c.amount),0);
+
+    box.innerHTML=`
+    <div class="grid">
+        <div class="stat">Profiles<br><strong>${users.count||0}</strong></div>
+        <div class="stat">Businesses<br><strong>${businesses.count||0}</strong></div>
+        <div class="stat">Listings<br><strong>${listings.count||0}</strong></div>
+        <div class="stat">Enquiries<br><strong>${inquiries.count||0}</strong></div>
+        <div class="stat">Bookings<br><strong>${bookings.count||0}</strong></div>
+        <div class="stat">Paid commissions<br><strong>KSh ${earned.toLocaleString()}</strong></div>
+        <div class="stat">Pending commissions<br><strong>KSh ${pending.toLocaleString()}</strong></div>
+    </div>
+
+    <div class="panel">
+        <h3>Super Administrator Centre</h3>
+        <p>Only your authorised administrator account can manage approvals.</p>
+        <div class="actions">
+            <button class="primary" onclick="adminBusinesses()">Businesses</button>
+            <button class="primary" onclick="adminListings()">Listings</button>
+            <button class="primary" onclick="adminBookings()">Bookings</button>
+            <button class="primary" onclick="adminInquiries()">Enquiries</button>
+            <button class="gold" onclick="adminUsers()">Users</button>
+            <button class="gold" onclick="adminCommissions()">Commissions</button>
+            <button class="danger" onclick="logout()">Logout</button>
+        </div>
+    </div>`;
+}
+
+async function adminBusinesses(){
+    const {data,error}=await db.from("businesses")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Manage Businesses</h3>
+    <div class="grid">
+    ${(data||[]).map(b=>`
+        <div class="card">
+            <h3>${escapeHtml(b.business_name)}</h3>
+            <p>${escapeHtml(b.category)}</p>
+            <p>${escapeHtml(b.location||"")}</p>
+            <span class="badge">${escapeHtml(b.status)}</span>
+            <div class="actions">
+                <button class="primary" onclick="setBusinessStatus('${b.id}','approved')">Approve</button>
+                <button class="danger" onclick="setBusinessStatus('${b.id}','rejected')">Reject</button>
+                <button class="white" onclick="setBusinessStatus('${b.id}','suspended')">Suspend</button>
+            </div>
+            <button class="gold" onclick="setBusinessStatus('${b.id}','pending')">Return to Pending</button>
+        </div>
+    `).join("")||"<div class='empty'>No businesses registered.</div>"}
+    </div>
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function setBusinessStatus(id,status){
+    const {error}=await db.from("businesses")
+        .update({status})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Business status updated.");
+    adminBusinesses();
+}
+
+async function adminListings(){
+    const {data,error}=await db.from("listings")
+        .select("*,businesses(business_name)")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Manage Listings</h3>
+    <div class="grid">
+    ${(data||[]).map(l=>`
+        <div class="card">
+            ${l.image_url?`<img src="${escapeHtml(l.image_url)}">`:""}
+            <h3>${escapeHtml(l.title)}</h3>
+            <p>${escapeHtml(l.businesses?.business_name||"")}</p>
+            <span class="badge">${escapeHtml(l.status)}</span>
+            <div class="actions">
+                <button class="primary" onclick="setListingStatus('${l.id}','active')">Publish</button>
+                <button class="white" onclick="setListingStatus('${l.id}','pending')">Pending</button>
+                <button class="danger" onclick="setListingStatus('${l.id}','rejected')">Reject</button>
+            </div>
+        </div>
+    `).join("")||"<div class='empty'>No listings submitted.</div>"}
+    </div>
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function setListingStatus(id,status){
+    const {error}=await db.from("listings")
+        .update({status})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Listing status updated.");
+    adminListings();
+}
+
+async function adminBookings(){
+    const {data,error}=await db.from("bookings")
+        .select("*,businesses(business_name)")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>All Bookings</h3>
+    <div class="grid">
+    ${(data||[]).map(b=>`
+        <div class="card">
+            <h3>${escapeHtml(b.businesses?.business_name||"Business")}</h3>
+            <p>Customer: ${escapeHtml(b.customer_name)}</p>
+            <p>Phone: ${escapeHtml(b.customer_phone)}</p>
+            <p>${escapeHtml(b.message||"")}</p>
+            <span class="badge">${escapeHtml(b.status)}</span>
+            <div class="actions">
+                <button class="primary" onclick="adminSetBooking('${b.id}','confirmed')">Confirm</button>
+                <button class="danger" onclick="adminSetBooking('${b.id}','rejected')">Reject</button>
+                <button class="gold" onclick="adminSetBooking('${b.id}','completed')">Complete</button>
+            </div>
+        </div>
+    `).join("")||"<div class='empty'>No bookings yet.</div>"}
+    </div>
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function adminSetBooking(id,status){
+    const {error}=await db.from("bookings")
+        .update({status})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Booking updated.");
+    adminBookings();
+}
+
+async function adminInquiries(){
+    const {data,error}=await db.from("inquiries")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Customer Enquiries</h3>
+    ${(data||[]).map(i=>`
+        <div class="panel">
+            <p>${escapeHtml(i.message)}</p>
+            <p>Status: ${escapeHtml(i.status||"New")}</p>
+        </div>
+    `).join("")||"<div class='empty'>No enquiries.</div>"}
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function adminUsers(){
+    const {data,error}=await db.from("profiles")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Registered Users</h3>
+    ${(data||[]).map(u=>`
+        <div class="panel">
+            <strong>${escapeHtml(u.full_name||"Customer")}</strong>
+            <p>${escapeHtml(u.phone||"No phone number")}</p>
+            <p>Role: ${escapeHtml(u.role||"customer")}</p>
+            <p>Account: ${escapeHtml(u.account_status||"active")}</p>
+        </div>
+    `).join("")||"<div class='empty'>No profiles found.</div>"}
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function adminCommissions(){
+    const {data,error}=await db.from("commissions")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    document.getElementById("dashboardContent").innerHTML=`
+    <h3>Commission Records</h3>
+    ${(data||[]).map(c=>`
+        <div class="panel">
+            <strong>KSh ${Number(c.amount).toLocaleString()}</strong>
+            <p>Status: ${escapeHtml(c.status)}</p>
+            <p class="muted">Business: ${escapeHtml(c.business_id)}</p>
+            <button class="primary" onclick="setCommissionStatus('${c.id}','approved')">Approve</button>
+            <button class="gold" onclick="setCommissionStatus('${c.id}','paid')">Mark Paid</button>
+        </div>
+    `).join("")||"<div class='empty'>No commission records yet.</div>"}
+    <button class="white" onclick="dashboard()">Back</button>`;
+}
+
+async function setCommissionStatus(id,status){
+    const {error}=await db.from("commissions")
+        .update({status})
+        .eq("id",id);
+
+    if(error){
+        notify(error.message);
+        return;
+    }
+
+    notify("Commission updated.");
+    adminCommissions();
+}
+
+/* INITIALIZATION */
+
+async function initialize(){
+    const {data,error}=await db.auth.getSession();
+
+    if(error)console.error(error);
+
+    if(data?.session){
+        currentUser=data.session.user;
+        await checkAdmin();
+    }
+
+    db.auth.onAuthStateChange((event,session)=>{
+        currentUser=session?.user||null;
+
+        if(!currentUser){
+            isAdmin=false;
+            myBusinesses=[];
+        }
+
+        if(event==="SIGNED_OUT")home();
+    });
+
+    home();
+}
+
+initialize();
+</script>
+
+</body>
+</html>
